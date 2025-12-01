@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marina Restaurant - قائمة طعام راقية</title>
+    <script src="/_sdk/element_sdk.js"></script>
+    <script src="/_sdk/data_sdk.js"></script>
+    <style>
+        /* ------------------- الأنماط العامة والأساسية ------------------- */
+        body {
+            box-sizing: border-box;
+            font-family: 'Tahoma', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #0b0c10;
+            color: #c5c6c7;
+            direction: rtl;
+            text-align: right;
+            min-height: 100%;
+            height: 100%;
+            width: 100%;
+        }
+        html { height: 100%; }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-left: 320px; /* توفير مساحة للسلة الجانبية */
+        }
+        /* ------------------- أنماط الرأس وزر الإدارة ------------------- */
+        header {
+            text-align: center;
+            padding: 50px 20px 30px;
+            background-color: #1f2833;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+        header h1 { color: #66fcf1; font-size: 3.5em; margin: 0; letter-spacing: 5px; text-shadow: 0 0 10px rgba(102, 252, 241, 0.5); }
+        header p { color: #45a29e; font-size: 1.2em; margin-top: 10px; }
+        .menu-icon-link {
+            display: inline-block; margin-top: 20px; text-decoration: none; transition: transform 0.3s ease;
+        }
+        .menu-icon-link:hover { transform: translateY(-5px); }
+        .menu-icon-container {
+            background: linear-gradient(135deg, #66fcf1 0%, #45a29e 100%);
+            padding: 15px 30px; border-radius: 50px; display: inline-flex; align-items: center; gap: 12px;
+            box-shadow: 0 5px 20px rgba(102, 252, 241, 0.3); transition: all 0.3s ease;
+        }
+        .menu-icon-link:hover .menu-icon-container {
+            box-shadow: 0 8px 30px rgba(102, 252, 241, 0.5); background: linear-gradient(135deg, #45a29e 0%, #66fcf1 100%);
+        }
+        .menu-icon { color: #0b0c10; }
+        .menu-icon-text { color: #0b0c10; font-weight: bold; font-size: 1.1em; letter-spacing: 1px; }
+        /* ------------------- السلة الجانبية (المحسّنة) ------------------- */
+        #cart-sidebar {
+            position: fixed; left: 0; top: 0; width: 300px; height: 100%;
+            background-color: rgba(0, 0, 0, 0.95); border-left: 3px solid #66fcf1; padding: 20px 15px;
+            box-shadow: -6px 0 15px rgba(0, 0, 0, 0.7); overflow-y: auto; z-index: 1000;
+        }
+        #cart-sidebar h2 { color: #66fcf1; border-bottom: 2px solid #45a29e; padding-bottom: 10px; margin-top: 0; font-size: 1.8em; text-align: center; }
+        #cart-sidebar h3 { color: #45a29e; border-top: 1px dotted #444; padding-top: 10px; margin-top: 10px; font-size: 1.2em; }
+        #cart-items-list {
+            list-style: none; padding: 0; margin: 15px 0; min-height: 100px;
+            border-bottom: 1px dashed #444; padding-bottom: 15px;
+        }
+        .cart-item {
+            padding: 10px 5px; display: grid; grid-template-columns: 30px 1fr 60px 40px; gap: 5px;
+            align-items: center; background-color: #1f2833; border-radius: 4px; margin-bottom: 5px;
+        }
+        .item-qty-display { color: #66fcf1; font-weight: bold; text-align: center; }
+        .item-name-cart { font-size: 0.95em; color: #c5c6c7; }
+        .remove-btn { background-color: #dc3545; color: white; border: none; padding: 3px 6px; border-radius: 3px; cursor: pointer; font-size: 0.8em; }
+        .remove-btn:hover { background-color: #c82333; }
+        #total-price { color: #66fcf1; padding: 15px 0; border-top: 2px solid #45a29e; text-align: center; margin-bottom: 15px; font-size: 1.6em;}
+        .customer-input {
+            width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 5px; border: 1px solid #45a29e;
+            background-color: #0b0c10; color: #c5c6c7; box-sizing: border-box; direction: rtl;
+        }
+        .customer-input:focus { outline: none; border-color: #66fcf1; }
+        textarea.customer-input { min-height: 60px; resize: vertical; font-family: 'Tahoma', Arial, sans-serif; }
+        #order-submit {
+            width: 100%; padding: 12px; background-color: #66fcf1; color: #0b0c10; font-weight: bold;
+            cursor: pointer; border: none; border-radius: 5px; transition: background-color 0.2s; font-size: 1.1em;
+        }
+        #order-submit:hover { background-color: #45a29e; }
+        #order-submit:disabled { background-color: #555; cursor: not-allowed; color: #999; }
+        /* ------------------- أنماط المنيو ------------------- */
+        .menu-category { margin-bottom: 40px; padding: 20px; background-color: #1f2833; border-radius: 8px; box-shadow: 0 0 15px rgba(0, 0, 0, 0.4); }
+        .menu-category h2 { color: #66fcf1; border-bottom: 2px solid #45a29e; padding-bottom: 10px; margin-top: 0; font-size: 2em; }
+        .menu-item { display: flex; justify-content: space-between; padding: 15px 10px; border-bottom: 1px dashed #333; cursor: pointer; transition: background-color 0.2s; }
+        .menu-item:hover { background-color: rgba(102, 252, 241, 0.05); }
+        .item-name-menu { font-size: 1.3em; font-weight: bold; color: #c5c6c7; }
+        .item-details { color: #45a29e; font-size: 0.9em; margin-top: 5px; }
+        .item-price { color: #66fcf1; font-size: 1.4em; font-weight: bold; }
+        /* ------------------- أنماط رسائل النظام ------------------- */
+        .message-box {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 30px 40px; border-radius: 10px; font-size: 1.1em; z-index: 2000; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.7); white-space: pre-line; color: white; opacity: 0; transition: opacity 0.5s;
+        }
+        .message-box.show { opacity: 1; }
+        .message-success { background-color: #25d366; }
+        .message-error { background-color: #dc3545; }
+        .loading-spinner {
+            display: inline-block; width: 20px; height: 20px; border: 3px solid rgba(255,255,255,.3); border-radius: 50%; border-top-color: #fff; animation: spin 1s ease-in-out infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        /* ------------------- استجابة الشاشة الصغيرة ------------------- */
+        @media (max-width: 768px) {
+            .container { padding-left: 10px; padding-right: 10px; }
+            #cart-sidebar { position: relative; width: 100%; height: auto; border-left: none; border-top: 3px solid #66fcf1; margin-bottom: 30px; padding: 15px; }
+            header h1 { font-size: 2em; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="message-box" id="global-message"></div>
+
+    <aside id="cart-sidebar">
+        <h2>🛒 سلة الطلبات</h2>
+        <ul id="cart-items-list"></ul>
+        <div id="total-price">المجموع الكلي: 0 ₪</div>
+        <form id="customer-form">
+            <h3>بيانات العميل والتوصيل</h3>
+            <input type="text" id="customer-name" class="customer-input" placeholder="الاسم الكامل" required>
+            <input type="tel" id="customer-phone" class="customer-input" placeholder="رقم الهاتف (+972592725351)" required>
+            <textarea id="customer-notes" class="customer-input" placeholder="ملاحظات إضافية على الطلب"></textarea>
+            <button id="order-submit" type="submit">إرسال الطلب 📋</button>
+        </form>
+    </aside>
+
+    <div class="container">
+        <header>
+            <h1>Marina</h1>
+            <p>تجربة طعام فاخرة لا تُنسى</p>
+            <a href="admin_dashboard.html" target="_self" class="menu-icon-link">
+                <div class="menu-icon-container">
+                    <svg class="menu-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span class="menu-icon-text">لوحة الإدارة 💎</span>
+                </div>
+            </a>
+        </header>
+        <main id="menu-content">
+            <section class="menu-category">
+                <h2>المقبلات الباردة 🥗</h2>
+                <div class="menu-list">
+                    <div class="menu-item" onclick="addItemToCart('تارتار السلمون', 55)"><div><span class="item-name-menu">تارتار السلمون</span><div class="item-details">سلمون مدخن، كبر، وشبت، مع كريمة الليمون</div></div><span class="item-price">55 ₪</span></div>
+                    <div class="menu-item" onclick="addItemToCart('كارباتشيو اللحم', 62)"><div><span class="item-name-menu">كارباتشيو اللحم</span><div class="item-details">شرائح لحم رقيقة مع جبنة بارميزان وجرجير</div></div><span class="item-price">62 ₪</span></div>
+                    <div class="menu-item" onclick="addItemToCart('سلطة الخضار الموسمية', 38)"><div><span class="item-name-menu">سلطة الخضار الموسمية</span><div class="item-details">مزيج طازج مع صوص الخل البلسمي</div></div><span class="item-price">38 ₪</span></div>
+                    <div class="menu-item" onclick="addItemToCart('بروشيتا إيطالية', 45)"><div><span class="item-name-menu">بروشيتا الطماطم والريحان</span><div class="item-details">خبز محمص، طماطم طازجة، ريحان، وزيت زيتون بكر</div></div><span class="item-price">45 ₪</span></div>
+                </div>
+            </section>
+            <section class="menu-category">
+                <h2>المقبلات الساخنة 🔥</h2>
+                <div class="menu-list">
+                    <div class="menu-item" onclick="addItemToCart('حساء الفطر الكريمي', 42)"><div><span class="item-name-menu">حساء الفطر الكريمي</span><div class="item-details">حساء غني بفطر البورتوبيلو والكريمة</div></div><span class="item-price">42 ₪</span></div>
+                    <div class="menu-item" onclick="addItemToCart('كالاماري مقلي', 58)"><div><span class="item-name-menu">كالاماري مقلي</span><div class="item-details">حلقات كالاماري مقرمشة مع صوص الآيولي</div></div><span class="item-price">58 ₪</span></div>
+                    <div class="menu-item" onclick="addItemToCart('جمبري بالثوم والزبدة', 68)"><div><span class="item-name-menu">جمبري بالثوم والزبدة</span><div class="item-details">جمبري طازج محمر بالثوم والبقدونس</div></div><span class="item-price">68 ₪</span></div>
+                </div>
+            </section>
+            <section class="menu-category">
+                <h2>الأطباق الرئيسية 🍽️</h2>
+                <div class="menu-list">
+                    <div class="menu-item" onclick="addItemToCart('فيليه السيباس المشوي', 120)"><div><span class="item-name-menu">فيليه السيباس المشوي</span><div class="item-details">مقدم مع أرز الياسمين وصلصة الزبدة بالليمون</div></div><span class="item-price">120 ₪</span></div>
+                    <div class="menu-item" onclick="addItemToCart('ستيك لحم التندرلوين', 150)"><div><span class="item-name-menu">ستيك التندرلوين</span><div class="item-details">250 جرام من لحم العجل الممتاز، مع صلصة الفطر</div></div><span class="item-price">150 ₪</span></div>
+                    <div class="menu-item" onclick="addItemToCart('باستا فوتوتشيني الفريدو', 90)"><div><span class="item-name-menu">باستا الفريدو</span><div class="item-details">باستا فوتوتشيني مع كريمة البارميزان والدجاج المشوي</div></div><span class="item-price">90 ₪</span></div>
+                    <div class="menu-item" onclick="addItemToCart('صدر بط مع صوص التوت', 128)"><div><span class="item-name-menu">صدر بط مع صوص التوت</span><div class="item-details">بط طري مع خضار سوتيه</div></div><span class="item-price">128 ₪</span></div>
+                    <div class="menu-item" onclick="addItemToCart('ريزوتو المأكولات البحرية', 89)"><div><span class="item-name-menu">ريزوتو المأكولات البحرية</span><div class="item-details">أرز كريمي مع جمبري وبلح البحر</div></div><span class="item-price">89 ₪</span></div>
+                </div>
+            </section>
+            <section class="menu-category">
+                <h2>الحلويات والمشروبات 🍰🍹</h2>
+                <div class="menu-list">
+                    <div class="menu-item" onclick="addItemToCart('كعكة الشوكولاتة الذائبة', 40)"><div><span class="item-name-menu">كعكة الشوكولاتة الذائبة</span><div class="item-details">تقدم ساخنة مع آيس كريم الفانيليا</div></div><span class="item-price">40 ₪</span></div>
+                    <div class="menu-item" onclick="addItemToCart('تيراميسو', 42)"><div><span class="item-name-menu">تيراميسو</span><div class="item-details">حلى إيطالي تقليدي بالقهوة</div></div><span class="item-price">42 ₪</span></div>
+                    <div class="menu-item" onclick="addItemToCart('عصير ليمون بالنعناع', 25)"><div><span class="item-name-menu">عصير ليمون بالنعناع</span><div class="item-details">طازج وبارد</div></div><span class="item-price">25 ₪</span></div>
+                    <div class="menu-item" onclick="addItemToCart('قهوة إسبريسو', 14)"><div><span class="item-name-menu">قهوة إسبريسو</span><div class="item-details">قهوة إيطالية أصيلة</div></div><span class="item-price">14 ₪</span></div>
+                </div>
+            </section>
+        </main>
+        <footer>
+            <p>© 2024 Marina Restaurant - تجربة طعام استثنائية</p>
+        </footer>
+    </div>
+
+    <script>
+        const ORDERS_STORAGE_KEY = 'marinaOrders'; // مفتاح تخزين الطلبات
+        let cart = [];
+        const CURRENCY = '₪';
+        
+        // --- وظيفة إظهار رسالة النظام ---
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('global-message');
+            messageDiv.textContent = message;
+            messageDiv.className = `message-box message-${type} show`;
+            
+            setTimeout(() => {
+                messageDiv.classList.remove('show');
+            }, 3500);
+        }
+        
+        // --- وظيفة تحديث عرض السلة (تم تحسين العرض) ---
+        function updateCartDisplay() {
+            const container = document.getElementById('cart-items-list');
+            const totalDisplay = document.getElementById('total-price');
+            const submitBtn = document.getElementById('order-submit');
+            let total = 0;
+            
+            container.innerHTML = '';
+
+            if (cart.length === 0) {
+                const emptyLi = document.createElement('li');
+                emptyLi.style.cssText = 'color: #45a29e; text-align: center; grid-column: 1 / -1; padding: 20px;';
+                emptyLi.textContent = 'السلة فارغة';
+                container.appendChild(emptyLi);
+                submitBtn.disabled = true;
+            } else {
+                submitBtn.disabled = false;
+                cart.forEach((item, index) => {
+                    const itemTotal = item.price * item.quantity;
+                    total += itemTotal;
+
+                    const listItem = document.createElement('li');
+                    listItem.className = 'cart-item';
+                    
+                    listItem.innerHTML = `
+                        <span class="item-qty-display">${item.quantity}</span>
+                        <span class="item-name-cart">${item.name}</span>
+                        <span style="font-size: 0.9em; color: #66fcf1;">${itemTotal} ${CURRENCY}</span>
+                        <button class="remove-btn" data-index="${index}">X</button>
+                    `;
+                    
+                    const removeBtn = listItem.querySelector('.remove-btn');
+                    removeBtn.addEventListener('click', function() {
+                        removeItemFromCart(parseInt(this.dataset.index));
+                    });
+                    
+                    container.appendChild(listItem);
+                });
+            }
+            totalDisplay.textContent = `المجموع الكلي: ${total} ${CURRENCY}`;
+        }
+
+        // --- وظيفة إضافة صنف للسلة ---
+        function addItemToCart(name, price) {
+            const existingItem = cart.find(item => item.name === name);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ name, price, quantity: 1 });
+            }
+            updateCartDisplay();
+        }
+
+        // --- وظيفة إزالة صنف من السلة ---
+        function removeItemFromCart(index) {
+            const item = cart[index];
+            if (item.quantity > 1) {
+                item.quantity -= 1;
+            } else {
+                cart.splice(index, 1);
+            }
+            updateCartDisplay();
+        }
+
+        // --- وظيفة إرسال الطلب (التخزين في LocalStorage) ---
+        async function submitOrder(event) {
+            event.preventDefault(); 
+            
+            const name = document.getElementById('customer-name').value.trim();
+            const phone = document.getElementById('customer-phone').value.trim();
+            const notes = document.getElementById('customer-notes').value.trim();
+            
+            if (cart.length === 0) { showMessage('⚠️ الرجاء إضافة أصناف للسلة', 'error'); return; }
+            if (!name || !phone) { showMessage('⚠️ الرجاء إدخال الاسم والهاتف', 'error'); return; }
+
+            const submitBtn = document.getElementById('order-submit');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loading-spinner"></span> جاري الحفظ...';
+
+            try {
+                let total = 0;
+                const orderId = 'ORD' + Date.now();
+                const now = new Date().toLocaleDateString('ar-EG');
+                
+                const items = cart.map(item => {
+                    const itemTotal = item.price * item.quantity;
+                    total += itemTotal;
+                    return { 
+                        name: item.name, 
+                        quantity: item.quantity, 
+                        price: item.price, 
+                        subtotal: itemTotal
+                    };
+                });
+
+                const newOrder = {
+                    id: orderId,
+                    description: `طلب جديد من: ${name}`,
+                    amount: total,
+                    date: now,
+                    customerName: name,
+                    customerPhone: phone,
+                    notes: notes,
+                    items: items,
+                    status: 'جديد' 
+                };
+
+                // 1. قراءة الطلبات الموجودة
+                const existingOrders = JSON.parse(localStorage.getItem(ORDERS_STORAGE_KEY) || '[]');
+                
+                // 2. إضافة الطلب الجديد في البداية
+                existingOrders.unshift(newOrder); 
+                
+                // 3. حفظ القائمة المحدثة
+                localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(existingOrders));
+
+                // --- محاكاة النجاح ---
+                setTimeout(() => {
+                    showMessage(`✅ تم إرسال الطلب بنجاح!\n\nرقم الطلب: ${orderId}\nالمجموع: ${total} ${CURRENCY}`, 'success');
+                    cart = [];
+                    updateCartDisplay();
+                    document.getElementById('customer-form').reset();
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalText;
+                }, 1500);
+
+            } catch (error) {
+                showMessage(`❌ حدث خطأ غير متوقع`, 'error');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        }
+        
+        // تهيئة التطبيق عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            // تهيئة SDKs (إذا كانت متاحة)
+            if (window.dataSdk) {
+                // window.dataSdk.init(dataHandler); // يمكن تفعيل هذا إذا كان النظام الأساسي يتطلب ذلك
+            }
+            updateCartDisplay();
+            document.getElementById('customer-form').addEventListener('submit', submitOrder);
+        });
+    </script>
+</body>
+</html>
